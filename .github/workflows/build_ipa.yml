@@ -1,0 +1,21 @@
+name: Build iOS IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode Project
+        run: xcodegen generate
+      - name: Build Unsigned IPA
+        run: |
+          xcodebuild -project QuanLyTaiChinhPRO.xcodeproj -scheme QuanLyTaiChinhPRO -configuration Release -sdk iphoneos -archivePath build/App.xcarchive archive CODE_SIGNING_ALLOWED=NO
+          mkdir -p Payload
+          cp -r build/App.xcarchive/Products/Applications/QuanLyTaiChinhPRO.app Payload/
+          zip -r QuanLyTaiChinhPRO.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuanLyTaiChinhPRO-IPA
+          path: QuanLyTaiChinhPRO.ipa
